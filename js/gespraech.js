@@ -178,7 +178,7 @@
   function dateiname(ms) { var d = new Date(ms); return jjjjmmtt(ms) + ' Messegespraeche ' + (G.kuerzel || 'Messe') + ' ' + zwei(d.getHours()) + zwei(d.getMinutes()) + (K.testmodus ? ' TEST' : '') + '.csv'; }
   function betreff(ms) { return (K.testmodus ? 'TEST – ' : '') + 'Messegespräche ' + K.messe + ' – ' + datumText(ms); }
   function mailText(n, name) {
-    return 'An: ' + (G.empfaenger || '') + '\n\n' + n + (n === 1 ? ' Messegespräch' : ' Messegespräche') + ' ' + K.messe +
+    return n + (n === 1 ? ' Messegespräch' : ' Messegespräche') + ' ' + K.messe +
       ' als Datei im Anhang (' + name + ', öffnen mit Excel).\nErstellt von der Messe-App ' + K.version + '.';
   }
   var AUSGAENGE = {
@@ -251,7 +251,7 @@
   function anmAnzahl() { return window.Anmeldungen ? window.Anmeldungen.anzahl().then(null, function () { return 0; }) : Promise.resolve(0); }
   function herunterladen(csv, name, titel, text) {
     dateiAblegen(csv, name);
-    var mail = 'mailto:' + (G.empfaenger || '') + '?subject=' + encodeURIComponent(titel) + '&body=' +
+    var mail = 'mailto:?subject=' + encodeURIComponent(titel) + '&body=' +
       encodeURIComponent(text + '\n\nBitte die heruntergeladene Datei „' + name + '“ anhängen und sie danach im Ordner „Downloads“ löschen.');
     setTimeout(function () { try { window.location.href = mail; } catch (e) { } }, 800);
     return 'heruntergeladen';
@@ -309,8 +309,8 @@
     zelle: zelle, emailOk: emailOk, einzeilig: einzeilig, mehrzeilig: mehrzeilig, datumText: datumText, uhrText: uhrText, jjjjmmtt: jjjjmmtt,
     nutzbar: function () { return !!G.aktiv && (K.testmodus || !!G.texteGeprueft); },
     pinDann: function () { }, pinNeuDann: function () { },
-    dateiname: dateiname, betreff: betreff, ablegen: ablegen, uebergeben: uebergeben, nurSpeichern: nurSpeichern, AUSGAENGE: AUSGAENGE, pinOk: pinOk, liste: liste, anzahl: anzahl, aeltestes: aeltestes, loeschen: loeschen,
-    pinGesetzt: pinGesetzt, pinFestlegen: pinFestlegen, pinPruefen: pinPruefen, pinVergessen: pinVergessen, naechsteNr: naechsteNr,
+    dateiname: dateiname, betreff: betreff, mailText: mailText, ablegen: ablegen, uebergeben: uebergeben, nurSpeichern: nurSpeichern, AUSGAENGE: AUSGAENGE, pinOk: pinOk, liste: liste, anzahl: anzahl, aeltestes: aeltestes, loeschen: loeschen,
+    pinGesetzt: pinGesetzt, pinFestlegen: pinFestlegen, pinPruefen: pinPruefen, pinVergessen: pinVergessen, loeschWortOk: loeschWortOk, naechsteNr: naechsteNr,
     standteamNamen: standteamNamen, standteamEigen: standteamEigen, standteamSpeichern: standteamSpeichern, _namenSchluessel: namenSchluessel,
     anmCsvBauen: anmCsvBauen, ANM_SPALTEN: ANM_SPALTEN, anmDateiname: anmDateiname, anmeldungenSpeichern: anmeldungenSpeichern,
     leeren: function () { }, seiteAktiv: function () { return false; }, spracheGeaendert: function () { },
@@ -558,8 +558,9 @@
       startZeigen();
     });
   }
+  function loeschWortOk(eingabe) { var w = String(eingabe || '').trim().toUpperCase(); return w === 'LÖSCHEN' || w === 'LOESCHEN'; }
   function pinVergessenFragen() {
-    if (!window.confirm(tx('pinVergessenFrage'))) return;
+    if (!loeschWortOk(window.prompt(tx('pinVergessenFrage'), ''))) return;
     pinVergessen().then(function () { $('gPinFrage').classList.remove('an'); pinZweck = null; startZeigen(); A.neu(); });
   }
   function absenden() {
@@ -624,7 +625,6 @@
   }
   function exportZeigen() {
     meldung('gExportMeldung', '');
-    $('gExportAn').textContent = G.empfaenger || '';
     $('gExportTestmarke').classList.toggle('an', !!K.testmodus);
     var aufr = window.Anmeldungen ? window.Anmeldungen.aufraeumen(K.hoechstdauerStunden).then(null, function () { }) : Promise.resolve();
     aufr.then(function () { return Promise.all([liste(), anmListe()]); }).then(function (r) {

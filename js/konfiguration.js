@@ -1,5 +1,5 @@
 window.KONFIG = {
-  version: '0.6.3',
+  version: '0.6.4',
   testmodus: false,
   messe: 'MEDICA 2026',
   standardSprache: 'de',
@@ -45,7 +45,6 @@ window.KONFIG = {
     kuerzel: 'MED26',
     standteam: ['Standteam 1', 'Standteam 2', 'Standteam 3', 'Standteam 4'],
     standteamNameHoechstens: 40,
-    empfaenger: 'a.fern@suesse.de',
     ziel: 'datei',
     warnenNachStunden: 72,
     pinMindestens: 6,
